@@ -141,11 +141,13 @@ export function formatCents(cents: number): string {
   return `$${(cents / 100).toFixed(2)}`;
 }
 
-// Admin API — requires admin key
-function adminRequest<T>(path: string, adminKey: string, options: RequestInit = {}): Promise<T> {
+// Admin API — dev mode uses hardcoded key (same as DEV_USER_ID pattern)
+const DEV_ADMIN_KEY = 'dev-admin-key-change-me';
+
+function adminRequest<T>(path: string, options: RequestInit = {}): Promise<T> {
   const headers: Record<string, string> = {
     ...options.headers as Record<string, string>,
-    'x-admin-key': adminKey,
+    'x-admin-key': DEV_ADMIN_KEY,
   };
 
   if (options.body && typeof options.body === 'string') {
@@ -168,15 +170,15 @@ export interface JobStats {
 }
 
 export const adminApi = {
-  listJobs: (adminKey: string) =>
-    adminRequest<Job[]>('/admin/jobs', adminKey),
+  listJobs: () =>
+    adminRequest<Job[]>('/admin/jobs'),
 
-  getStats: (adminKey: string) =>
-    adminRequest<JobStats>('/admin/jobs/stats', adminKey),
+  getStats: () =>
+    adminRequest<JobStats>('/admin/jobs/stats'),
 
-  completeJob: (id: string, adminKey: string) =>
-    adminRequest<Job>(`/admin/jobs/${id}/complete`, adminKey, { method: 'POST' }),
+  completeJob: (id: string) =>
+    adminRequest<Job>(`/admin/jobs/${id}/complete`, { method: 'POST' }),
 
-  confirmJob: (id: string, adminKey: string) =>
-    adminRequest<Job>(`/admin/jobs/${id}/confirm`, adminKey, { method: 'POST' }),
+  confirmJob: (id: string) =>
+    adminRequest<Job>(`/admin/jobs/${id}/confirm`, { method: 'POST' }),
 };
