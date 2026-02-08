@@ -13,6 +13,8 @@ class Settings(BaseSettings):
     stripe_secret_key: str = ""
     stripe_publishable_key: str = ""
 
+    admin_api_key: str = ""
+
     cors_origins: list[str] = ["http://localhost:5173", "http://localhost:8081"]
 
     # MVP: hardcoded pricing config (cents)
