@@ -2,15 +2,7 @@ import { useParams, Link } from 'react-router-dom'
 import { useJob } from '../lib/hooks'
 import { formatCents } from '../lib/api'
 import { JobDetailSkeleton } from '../components/Skeleton'
-
-const STATUS_CONFIG: Record<string, { label: string; color: string }> = {
-  draft: { label: 'Draft', color: 'bg-gray-100 text-gray-700' },
-  priced: { label: 'Priced', color: 'bg-blue-100 text-blue-700' },
-  booked: { label: 'Booked', color: 'bg-green-100 text-green-700' },
-  completed: { label: 'Completed', color: 'bg-purple-100 text-purple-700' },
-  confirmed: { label: 'Confirmed', color: 'bg-emerald-100 text-emerald-700' },
-  cancelled: { label: 'Cancelled', color: 'bg-red-100 text-red-700' },
-}
+import { STATUS_CONFIG } from '../lib/constants'
 
 export default function JobStatus() {
   const { id } = useParams<{ id: string }>()
@@ -26,13 +18,13 @@ export default function JobStatus() {
     <div className="max-w-md mx-auto">
       <Link to="/jobs" className="text-sm text-gray-500 hover:text-gray-700 mb-4 inline-block">&larr; My Jobs</Link>
       <div className="flex items-center justify-between mb-6">
-        <h1 className="text-2xl font-bold text-gray-900">Job Details</h1>
+        <h1 className="text-2xl font-bold text-navy">Job Details</h1>
         <span className={`px-3 py-1 rounded-full text-sm font-medium ${statusInfo.color}`}>
           {statusInfo.label}
         </span>
       </div>
 
-      <div className="bg-white rounded-lg shadow-sm divide-y divide-gray-100">
+      <div className="bg-white rounded-xl shadow-sm border border-gray-200 divide-y divide-gray-100">
         <div className="p-4">
           <h3 className="text-sm font-medium text-gray-500 mb-1">Pickup Address</h3>
           <p className="text-gray-900">{job.pickup_address}</p>
@@ -91,14 +83,14 @@ export default function JobStatus() {
       <div className="mt-6 flex gap-3">
         <Link
           to="/jobs"
-          className="flex-1 text-center py-2 rounded-lg font-medium border border-gray-300 text-gray-700 hover:bg-gray-50"
+          className="flex-1 text-center py-2.5 rounded-lg font-semibold border-2 border-gray-200 text-gray-700 hover:bg-gray-50 transition-colors"
         >
           My Jobs
         </Link>
         {job.status === 'priced' && (
           <Link
             to={`/jobs/${job.id}/book`}
-            className="flex-1 text-center bg-primary text-white py-2 rounded-lg font-medium hover:bg-primary-dark"
+            className="flex-1 text-center bg-primary text-white py-2.5 rounded-lg font-semibold hover:bg-primary-dark transition-colors shadow-sm"
           >
             Book Now
           </Link>

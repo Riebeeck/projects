@@ -20,13 +20,13 @@ export default function BookingConfirmation() {
         </svg>
       </div>
 
-      <h1 className="text-2xl font-bold text-gray-900 mb-2">Booking Confirmed!</h1>
+      <h1 className="text-2xl font-bold text-navy mb-2">Booking Confirmed!</h1>
       <p className="text-gray-600 mb-8">
         Your pickup has been scheduled. We'll send you updates as things progress.
       </p>
 
       {job && (
-        <div className="bg-white rounded-lg shadow-sm p-6 mb-6 text-left">
+        <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-6 mb-6 text-left">
           <div className="space-y-3">
             <div>
               <p className="text-sm text-gray-500">Address</p>
@@ -64,13 +64,13 @@ export default function BookingConfirmation() {
       <div className="flex gap-3">
         <Link
           to={`/jobs/${id}`}
-          className="flex-1 text-center py-2 rounded-lg font-medium border border-gray-300 text-gray-700 hover:bg-gray-50"
+          className="flex-1 text-center py-2.5 rounded-lg font-semibold border-2 border-gray-200 text-gray-700 hover:bg-gray-50 transition-colors"
         >
           View Job Details
         </Link>
         <Link
           to="/jobs"
-          className="flex-1 text-center bg-primary text-white py-2 rounded-lg font-medium hover:bg-primary-dark"
+          className="flex-1 text-center bg-primary text-white py-2.5 rounded-lg font-semibold hover:bg-primary-dark transition-colors shadow-sm"
         >
           My Jobs
         </Link>

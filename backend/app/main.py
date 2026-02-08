@@ -7,7 +7,7 @@ from app.config import settings
 from app.services.photo import ensure_upload_dir
 
 app = FastAPI(
-    title="HaulAway API",
+    title="trashdash API",
     version="0.1.0",
     description="Junk removal marketplace API",
 )

@@ -9,7 +9,7 @@ export function PriceBreakdownSkeleton() {
     <div className="max-w-md mx-auto">
       <Skeleton className="h-8 w-40 mb-2" />
       <Skeleton className="h-4 w-60 mb-6" />
-      <div className="bg-white rounded-lg shadow-sm p-6 mb-6">
+      <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-6 mb-6">
         <div className="space-y-3">
           {Array.from({ length: 5 }).map((_, i) => (
             <div key={i} className="flex justify-between">
@@ -30,7 +30,7 @@ export function PriceBreakdownSkeleton() {
 
 export function JobCardSkeleton() {
   return (
-    <div className="bg-white rounded-lg shadow-sm p-4">
+    <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-4">
       <div className="flex items-start justify-between">
         <div className="flex-1">
           <Skeleton className="h-5 w-48 mb-2" />
@@ -53,7 +53,7 @@ export function JobDetailSkeleton() {
         <Skeleton className="h-8 w-32" />
         <Skeleton className="h-6 w-20 rounded-full" />
       </div>
-      <div className="bg-white rounded-lg shadow-sm divide-y divide-gray-100">
+      <div className="bg-white rounded-xl shadow-sm border border-gray-200 divide-y divide-gray-100">
         {Array.from({ length: 4 }).map((_, i) => (
           <div key={i} className="p-4">
             <Skeleton className="h-3 w-20 mb-2" />
@@ -70,7 +70,7 @@ export function BookPageSkeleton() {
     <div className="max-w-md mx-auto">
       <Skeleton className="h-8 w-36 mb-2" />
       <Skeleton className="h-4 w-56 mb-6" />
-      <div className="bg-white rounded-lg shadow-sm p-6 mb-6">
+      <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-6 mb-6">
         <Skeleton className="h-4 w-28 mb-2" />
         <Skeleton className="h-10 w-full mb-4" />
         <Skeleton className="h-4 w-24 mb-2" />

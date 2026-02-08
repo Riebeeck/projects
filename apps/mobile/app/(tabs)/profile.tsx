@@ -7,7 +7,7 @@ export default function ProfileScreen() {
         <Text style={styles.avatarText}>U</Text>
       </View>
       <Text style={styles.name}>Test User</Text>
-      <Text style={styles.email}>test@haulaway.com</Text>
+      <Text style={styles.email}>test@trashdash.com</Text>
       <Text style={styles.note}>
         Profile settings coming soon. Auth will be handled by Supabase.
       </Text>

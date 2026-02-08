@@ -50,19 +50,19 @@ export default function Book() {
   return (
     <div className="max-w-md mx-auto">
       <Link to={`/jobs/${id}/price`} className="text-sm text-gray-500 hover:text-gray-700 mb-4 inline-block">&larr; Back to price</Link>
-      <h1 className="text-2xl font-bold text-gray-900 mb-2">Book Pickup</h1>
+      <h1 className="text-2xl font-bold text-navy mb-2">Book Pickup</h1>
       <p className="text-sm text-gray-600 mb-6">
         {job.pickup_address} &middot;{' '}
         {job.customer_price ? formatCents(job.customer_price) : '--'}
       </p>
 
       {bookMutation.error && (
-        <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded mb-4 text-sm">
+        <div className="bg-red-50 border border-error/20 text-error px-4 py-3 rounded mb-4 text-sm">
           {bookMutation.error.message}
         </div>
       )}
 
-      <div className="bg-white rounded-lg shadow-sm p-6 mb-6">
+      <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-6 mb-6">
         <div className="mb-4">
           <label className="block text-sm font-medium text-gray-700 mb-2">
             Preferred Date
@@ -72,9 +72,9 @@ export default function Book() {
             min={minDate}
             value={date}
             onChange={(e) => { setDate(e.target.value); setDateError('') }}
-            className={`w-full border rounded-lg p-3 text-sm ${dateError ? 'border-red-400' : 'border-gray-300'}`}
+            className={`w-full px-4 py-2.5 rounded-lg border text-gray-800 focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition-shadow bg-white text-sm ${dateError ? 'border-2 border-error' : 'border-gray-200'}`}
           />
-          {dateError && <p className="text-red-600 text-xs mt-1">{dateError}</p>}
+          {dateError && <p className="text-error text-xs mt-1">{dateError}</p>}
         </div>
 
         <div>
@@ -87,7 +87,7 @@ export default function Book() {
                 key={tw.value}
                 className={`flex items-center gap-3 p-3 rounded-lg border cursor-pointer transition-colors ${
                   window === tw.value
-                    ? 'border-primary bg-blue-50'
+                    ? 'border-primary bg-primary-light'
                     : 'border-gray-200 hover:border-gray-300'
                 }`}
               >
@@ -118,7 +118,7 @@ export default function Book() {
       <button
         onClick={handleBook}
         disabled={bookMutation.isPending}
-        className="w-full bg-primary text-white py-3 rounded-lg font-semibold hover:bg-primary-dark transition-colors disabled:opacity-50"
+        className="w-full bg-primary text-white py-3 rounded-lg font-semibold hover:bg-primary-dark transition-colors shadow-sm disabled:opacity-50"
       >
         {bookMutation.isPending ? 'Booking...' : `Confirm Booking${job.customer_price ? ` — ${formatCents(job.customer_price)}` : ''}`}
       </button>

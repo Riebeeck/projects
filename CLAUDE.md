@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project Overview
 
-**HaulAway** (working name: trashdash) is a two-sided junk removal marketplace platform currently in the **design/planning phase**. There is no buildable application code yet — the repository contains technical design artifacts only.
+**trashdash** is a two-sided junk removal marketplace platform. The repository contains a working MVP with a FastAPI backend, Vite+React web app, Expo mobile app, and admin panel.
 
 ## Repository Contents
 

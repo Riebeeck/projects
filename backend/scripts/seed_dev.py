@@ -1,8 +1,9 @@
-"""Seed the dev database with a test user profile."""
+"""Seed the trashdash dev database with a test user profile."""
 
 import psycopg2
 
 DEV_USER_ID = "00000000-0000-0000-0000-000000000001"
+# DB name kept as 'haulaway' to avoid breaking existing dev data
 DB_URL = "postgresql://postgres:postgres@localhost:5432/haulaway"
 
 

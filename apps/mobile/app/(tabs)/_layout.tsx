@@ -14,7 +14,7 @@ export default function TabLayout() {
       <Tabs.Screen
         name="index"
         options={{
-          title: 'HaulAway',
+          title: 'trashdash',
           tabBarLabel: 'Home',
           tabBarIcon: ({ color }) => <Text style={{ color, fontSize: 20 }}>H</Text>,
         }}

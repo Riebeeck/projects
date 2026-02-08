@@ -1,13 +1,13 @@
 {
   "expo": {
-    "name": "HaulAway",
-    "slug": "haulaway",
+    "name": "trashdash",
+    "slug": "trashdash",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
     "newArchEnabled": true,
-    "scheme": "haulaway",
+    "scheme": "trashdash",
     "splash": {
       "image": "./assets/splash-icon.png",
       "resizeMode": "contain",
@@ -15,7 +15,7 @@
     },
     "ios": {
       "supportsTablet": true,
-      "bundleIdentifier": "com.haulaway.app"
+      "bundleIdentifier": "com.trashdash.app"
     },
     "android": {
       "adaptiveIcon": {
@@ -23,7 +23,7 @@
         "backgroundColor": "#2563eb"
       },
       "edgeToEdgeEnabled": true,
-      "package": "com.haulaway.app"
+      "package": "com.trashdash.app"
     },
     "web": {
       "favicon": "./assets/favicon.png"
@@ -33,13 +33,13 @@
       [
         "expo-image-picker",
         {
-          "photosPermission": "HaulAway needs access to your photos to upload images of items for removal."
+          "photosPermission": "trashdash needs access to your photos to upload images of items for removal."
         }
       ],
       [
         "expo-location",
         {
-          "locationWhenInUsePermission": "HaulAway needs your location to auto-fill your pickup address."
+          "locationWhenInUsePermission": "trashdash needs your location to auto-fill your pickup address."
         }
       ]
     ]

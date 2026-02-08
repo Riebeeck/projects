@@ -46,13 +46,13 @@ export default function Price() {
   return (
     <div className="max-w-md mx-auto">
       <Link to="/" className="text-sm text-gray-500 hover:text-gray-700 mb-4 inline-block">&larr; Back</Link>
-      <h1 className="text-2xl font-bold text-gray-900 mb-2">Your Price</h1>
+      <h1 className="text-2xl font-bold text-navy mb-2">Your Price</h1>
       <p className="text-sm text-gray-600 mb-6">
         {job.pickup_address}
       </p>
 
       {/* Item summary */}
-      <div className="bg-gray-50 rounded-lg p-4 mb-4">
+      <div className="bg-gray-50 rounded-xl p-4 mb-4">
         <div className="flex flex-wrap gap-1 mb-2">
           {job.item_categories.map((cat) => (
             <span key={cat} className="bg-white text-gray-700 px-2 py-0.5 rounded text-xs border border-gray-200">
@@ -71,7 +71,7 @@ export default function Price() {
         </div>
       </div>
 
-      <div className="bg-white rounded-lg shadow-sm p-6 mb-6">
+      <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-6 mb-6">
         <div className="space-y-3">
           {priceFields.map((field) => {
             const value = job[field]
@@ -79,16 +79,16 @@ export default function Price() {
             return (
               <div key={field} className="flex justify-between text-sm">
                 <span className="text-gray-600">{PRICE_LABELS[field]}</span>
-                <span className="text-gray-900 font-medium">
+                <span className="text-gray-900 font-mono font-medium">
                   {formatCents(value)}
                 </span>
               </div>
             )
           })}
         </div>
-        <div className="border-t border-gray-200 mt-4 pt-4 flex justify-between">
+        <div className="border-t-2 border-gray-800 mt-4 pt-4 flex justify-between">
           <span className="text-lg font-semibold text-gray-900">Total</span>
-          <span className="text-lg font-bold text-primary">
+          <span className="font-mono font-bold text-xl text-gray-800">
             {job.customer_price ? formatCents(job.customer_price) : '--'}
           </span>
         </div>
@@ -96,7 +96,7 @@ export default function Price() {
 
       <Link
         to={`/jobs/${job.id}/book`}
-        className="block w-full bg-primary text-white text-center py-3 rounded-lg font-semibold hover:bg-primary-dark transition-colors"
+        className="block w-full bg-primary text-white text-center py-3 rounded-lg font-semibold hover:bg-primary-dark transition-colors shadow-sm"
       >
         Book Now
       </Link>

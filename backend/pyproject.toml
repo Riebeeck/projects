@@ -1,7 +1,7 @@
 [project]
-name = "haulaway-backend"
+name = "trashdash-backend"
 version = "0.1.0"
-description = "HaulAway junk removal marketplace API"
+description = "trashdash junk removal marketplace API"
 requires-python = ">=3.11"
 dependencies = [
     "fastapi>=0.115.0",

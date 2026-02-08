@@ -121,7 +121,7 @@ export default function NewJob() {
 
   return (
     <div className="max-w-xl mx-auto">
-      <h1 className="text-2xl font-bold text-gray-900 mb-6">Get a Quote</h1>
+      <h1 className="text-2xl font-bold text-navy mb-6">Get a Quote</h1>
 
       {/* Progress indicator */}
       <div className="flex gap-2 mb-8">
@@ -136,7 +136,7 @@ export default function NewJob() {
       </div>
 
       {mutationError && (
-        <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded mb-4">
+        <div className="bg-red-50 border border-error/20 text-error px-4 py-3 rounded mb-4">
           {mutationError.message}
         </div>
       )}
@@ -180,7 +180,7 @@ export default function NewJob() {
           )}
           <button
             onClick={() => setStep(2)}
-            className="mt-6 w-full bg-primary text-white py-2 rounded-lg font-medium hover:bg-primary-dark"
+            className="mt-6 w-full bg-primary text-white py-2.5 rounded-lg font-semibold hover:bg-primary-dark transition-colors shadow-sm"
           >
             Next
           </button>
@@ -207,14 +207,14 @@ export default function NewJob() {
             ))}
           </div>
           {fieldErrors.item_categories && (
-            <p className="text-red-600 text-xs mb-4">{fieldErrors.item_categories}</p>
+            <p className="text-error text-xs mb-4">{fieldErrors.item_categories}</p>
           )}
 
           <textarea
             placeholder="Describe the items (optional)"
             value={description}
             onChange={(e) => setDescription(e.target.value)}
-            className="w-full border border-gray-300 rounded-lg p-3 text-sm mb-4 mt-4"
+            className="w-full px-4 py-2.5 rounded-lg border border-gray-200 text-gray-800 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition-shadow bg-white text-sm mb-4 mt-4"
             rows={3}
           />
 
@@ -230,10 +230,10 @@ export default function NewJob() {
                 value={volume}
                 onChange={(e) => { setVolume(e.target.value); setFieldErrors((prev) => ({ ...prev, estimated_volume_cuyd: '' })) }}
                 placeholder="e.g. 2.0"
-                className={`w-full border rounded-lg p-2 text-sm ${fieldErrors.estimated_volume_cuyd ? 'border-red-400' : 'border-gray-300'}`}
+                className={`w-full px-4 py-2.5 rounded-lg border text-gray-800 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition-shadow bg-white text-sm ${fieldErrors.estimated_volume_cuyd ? 'border-2 border-error' : 'border-gray-200'}`}
               />
               {fieldErrors.estimated_volume_cuyd && (
-                <p className="text-red-600 text-xs mt-1">{fieldErrors.estimated_volume_cuyd}</p>
+                <p className="text-error text-xs mt-1">{fieldErrors.estimated_volume_cuyd}</p>
               )}
               <p className="text-xs text-gray-400 mt-1">A pickup truck load is ~2-3 cu yd</p>
             </div>
@@ -248,10 +248,10 @@ export default function NewJob() {
                 value={weight}
                 onChange={(e) => { setWeight(e.target.value); setFieldErrors((prev) => ({ ...prev, estimated_weight_lbs: '' })) }}
                 placeholder="e.g. 200"
-                className={`w-full border rounded-lg p-2 text-sm ${fieldErrors.estimated_weight_lbs ? 'border-red-400' : 'border-gray-300'}`}
+                className={`w-full px-4 py-2.5 rounded-lg border text-gray-800 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition-shadow bg-white text-sm ${fieldErrors.estimated_weight_lbs ? 'border-2 border-error' : 'border-gray-200'}`}
               />
               {fieldErrors.estimated_weight_lbs && (
-                <p className="text-red-600 text-xs mt-1">{fieldErrors.estimated_weight_lbs}</p>
+                <p className="text-error text-xs mt-1">{fieldErrors.estimated_weight_lbs}</p>
               )}
               <p className="text-xs text-gray-400 mt-1">A couch weighs ~100-150 lbs</p>
             </div>
@@ -260,13 +260,13 @@ export default function NewJob() {
           <div className="flex gap-3 mt-6">
             <button
               onClick={() => setStep(1)}
-              className="flex-1 py-2 rounded-lg font-medium border border-gray-300 text-gray-700 hover:bg-gray-50"
+              className="flex-1 py-2.5 rounded-lg font-semibold border-2 border-gray-200 text-gray-700 hover:bg-gray-50 transition-colors"
             >
               Back
             </button>
             <button
               onClick={() => { if (validateStep2()) setStep(3) }}
-              className="flex-1 bg-primary text-white py-2 rounded-lg font-medium hover:bg-primary-dark disabled:opacity-50"
+              className="flex-1 bg-primary text-white py-2.5 rounded-lg font-semibold hover:bg-primary-dark transition-colors shadow-sm disabled:opacity-50"
             >
               Next
             </button>
@@ -283,28 +283,28 @@ export default function NewJob() {
             placeholder="Street address"
             value={address}
             onChange={(e) => { setAddress(e.target.value); setFieldErrors((prev) => ({ ...prev, pickup_address: '' })) }}
-            className={`w-full border rounded-lg p-3 text-sm mb-1 ${fieldErrors.pickup_address ? 'border-red-400' : 'border-gray-300'}`}
+            className={`w-full px-4 py-2.5 rounded-lg border text-gray-800 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition-shadow bg-white text-sm mb-1 ${fieldErrors.pickup_address ? 'border-2 border-error' : 'border-gray-200'}`}
           />
           {fieldErrors.pickup_address && (
-            <p className="text-red-600 text-xs mb-2">{fieldErrors.pickup_address}</p>
+            <p className="text-error text-xs mb-2">{fieldErrors.pickup_address}</p>
           )}
           <input
             type="text"
             placeholder="Apt / Unit (optional)"
             value={unit}
             onChange={(e) => setUnit(e.target.value)}
-            className="w-full border border-gray-300 rounded-lg p-3 text-sm mb-6 mt-3"
+            className="w-full px-4 py-2.5 rounded-lg border border-gray-200 text-gray-800 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition-shadow bg-white text-sm mb-6 mt-3"
           />
           <div className="flex gap-3">
             <button
               onClick={() => setStep(2)}
-              className="flex-1 py-2 rounded-lg font-medium border border-gray-300 text-gray-700 hover:bg-gray-50"
+              className="flex-1 py-2.5 rounded-lg font-semibold border-2 border-gray-200 text-gray-700 hover:bg-gray-50 transition-colors"
             >
               Back
             </button>
             <button
               onClick={() => { if (validateStep3()) setStep(4) }}
-              className="flex-1 bg-primary text-white py-2 rounded-lg font-medium hover:bg-primary-dark disabled:opacity-50"
+              className="flex-1 bg-primary text-white py-2.5 rounded-lg font-semibold hover:bg-primary-dark transition-colors shadow-sm disabled:opacity-50"
             >
               Next
             </button>
@@ -337,7 +337,7 @@ export default function NewJob() {
                   max={50}
                   value={floor}
                   onChange={(e) => setFloor(parseInt(e.target.value) || 1)}
-                  className="w-32 border border-gray-300 rounded-lg p-2 text-sm"
+                  className="w-32 px-4 py-2.5 rounded-lg border border-gray-200 text-gray-800 focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition-shadow bg-white text-sm"
                 />
               </div>
             )}
@@ -368,14 +368,14 @@ export default function NewJob() {
           <div className="flex gap-3">
             <button
               onClick={() => setStep(3)}
-              className="flex-1 py-2 rounded-lg font-medium border border-gray-300 text-gray-700 hover:bg-gray-50"
+              className="flex-1 py-2.5 rounded-lg font-semibold border-2 border-gray-200 text-gray-700 hover:bg-gray-50 transition-colors"
             >
               Back
             </button>
             <button
               onClick={handleSubmit}
               disabled={isSubmitting}
-              className="flex-1 bg-primary text-white py-2 rounded-lg font-medium hover:bg-primary-dark disabled:opacity-50"
+              className="flex-1 bg-primary text-white py-2.5 rounded-lg font-semibold hover:bg-primary-dark transition-colors shadow-sm disabled:opacity-50"
             >
               {isSubmitting ? 'Calculating...' : 'Get Price'}
             </button>

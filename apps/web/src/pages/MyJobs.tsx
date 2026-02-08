@@ -2,15 +2,7 @@ import { Link } from 'react-router-dom'
 import { useJobs } from '../lib/hooks'
 import { formatCents } from '../lib/api'
 import { JobCardSkeleton } from '../components/Skeleton'
-
-const STATUS_CONFIG: Record<string, { label: string; color: string }> = {
-  draft: { label: 'Draft', color: 'bg-gray-100 text-gray-700' },
-  priced: { label: 'Priced', color: 'bg-blue-100 text-blue-700' },
-  booked: { label: 'Booked', color: 'bg-green-100 text-green-700' },
-  completed: { label: 'Completed', color: 'bg-purple-100 text-purple-700' },
-  confirmed: { label: 'Confirmed', color: 'bg-emerald-100 text-emerald-700' },
-  cancelled: { label: 'Cancelled', color: 'bg-red-100 text-red-700' },
-}
+import { STATUS_CONFIG } from '../lib/constants'
 
 export default function MyJobs() {
   const { data: jobs, isLoading, error, refetch, isFetching } = useJobs()
@@ -19,7 +11,7 @@ export default function MyJobs() {
     return (
       <div>
         <div className="flex items-center justify-between mb-6">
-          <h1 className="text-2xl font-bold text-gray-900">My Jobs</h1>
+          <h1 className="text-2xl font-bold text-navy">My Jobs</h1>
         </div>
         <div className="space-y-3">
           {Array.from({ length: 3 }).map((_, i) => (
@@ -44,7 +36,7 @@ export default function MyJobs() {
         <p className="text-gray-600 mb-6">Get started by requesting a quote</p>
         <Link
           to="/jobs/new"
-          className="inline-block bg-primary text-white px-6 py-2 rounded-lg font-medium hover:bg-primary-dark"
+          className="inline-block bg-primary text-white px-6 py-2 rounded-lg font-semibold hover:bg-primary-dark transition-colors shadow-sm"
         >
           Get a Quote
         </Link>
@@ -66,7 +58,7 @@ export default function MyJobs() {
           </button>
           <Link
             to="/jobs/new"
-            className="bg-primary text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-primary-dark"
+            className="bg-primary text-white px-4 py-2 rounded-lg text-sm font-semibold hover:bg-primary-dark transition-colors shadow-sm"
           >
             New Job
           </Link>
@@ -80,7 +72,7 @@ export default function MyJobs() {
             <Link
               key={job.id}
               to={`/jobs/${job.id}`}
-              className="block bg-white rounded-lg shadow-sm p-4 hover:shadow-md transition-shadow"
+              className="block bg-white rounded-xl shadow-sm border border-gray-200 p-4 hover:shadow-md transition-shadow"
             >
               <div className="flex items-start justify-between">
                 <div className="flex-1 min-w-0">

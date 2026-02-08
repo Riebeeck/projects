@@ -2,10 +2,10 @@
   "name": "trashdash",
   "private": true,
   "scripts": {
-    "dev:web": "pnpm --filter @haulaway/web dev",
-    "dev:mobile": "pnpm --filter @haulaway/mobile start",
-    "build:web": "pnpm --filter @haulaway/web build",
-    "build:shared": "pnpm --filter @haulaway/shared build",
+    "dev:web": "pnpm --filter @trashdash/web dev",
+    "dev:mobile": "pnpm --filter @trashdash/mobile start",
+    "build:web": "pnpm --filter @trashdash/web build",
+    "build:shared": "pnpm --filter @trashdash/shared build",
     "typecheck": "pnpm -r typecheck",
     "lint": "pnpm -r lint"
   },
