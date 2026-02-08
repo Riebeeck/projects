@@ -1,7 +1,8 @@
-import { useEffect, useState } from 'react'
-import { useParams, useNavigate } from 'react-router-dom'
-import { api, formatCents } from '../lib/api'
-import type { Job } from '../lib/api'
+import { useState } from 'react'
+import { useParams, useNavigate, Link } from 'react-router-dom'
+import { useJob, useBookJob } from '../lib/hooks'
+import { formatCents } from '../lib/api'
+import { BookPageSkeleton } from '../components/Skeleton'
 
 const TIME_WINDOWS = [
   { value: 'morning', label: 'Morning (8am-12pm)' },
@@ -12,56 +13,52 @@ const TIME_WINDOWS = [
 export default function Book() {
   const { id } = useParams<{ id: string }>()
   const navigate = useNavigate()
-  const [job, setJob] = useState<Job | null>(null)
+  const { data: job, isLoading, error: loadError } = useJob(id)
+  const bookMutation = useBookJob()
   const [date, setDate] = useState('')
   const [window, setWindow] = useState('morning')
-  const [loading, setLoading] = useState(true)
-  const [booking, setBooking] = useState(false)
-  const [error, setError] = useState('')
+  const [dateError, setDateError] = useState('')
 
-  useEffect(() => {
-    if (!id) return
-    api.getJob(id).then(setJob).catch((e) => setError(e.message)).finally(() => setLoading(false))
-  }, [id])
-
-  // Set minimum date to tomorrow
   const tomorrow = new Date()
   tomorrow.setDate(tomorrow.getDate() + 1)
   const minDate = tomorrow.toISOString().split('T')[0]
 
   const handleBook = async () => {
-    if (!id || !date) return
-    setBooking(true)
-    setError('')
-    try {
-      await api.bookJob(id, {
+    if (!id) return
+    if (!date) {
+      setDateError('Please select a pickup date')
+      return
+    }
+    setDateError('')
+    bookMutation.mutate(
+      {
+        id,
         requested_date: date,
         requested_window: window,
-        payment_method_id: 'pm_test_placeholder', // MVP: skip real Stripe
-      })
-      navigate(`/jobs/${id}`)
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Booking failed')
-    } finally {
-      setBooking(false)
-    }
+        payment_method_id: 'pm_test_placeholder',
+      },
+      {
+        onSuccess: () => navigate(`/jobs/${id}/confirmed`),
+      }
+    )
   }
 
-  if (loading) return <div className="text-center py-8 text-gray-500">Loading...</div>
-  if (error && !job) return <div className="text-center py-8 text-red-600">{error}</div>
+  if (isLoading) return <BookPageSkeleton />
+  if (loadError && !job) return <div className="text-center py-8 text-red-600">{loadError.message}</div>
   if (!job) return null
 
   return (
     <div className="max-w-md mx-auto">
+      <Link to={`/jobs/${id}/price`} className="text-sm text-gray-500 hover:text-gray-700 mb-4 inline-block">&larr; Back to price</Link>
       <h1 className="text-2xl font-bold text-gray-900 mb-2">Book Pickup</h1>
       <p className="text-sm text-gray-600 mb-6">
         {job.pickup_address} &middot;{' '}
         {job.customer_price ? formatCents(job.customer_price) : '--'}
       </p>
 
-      {error && (
+      {bookMutation.error && (
         <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded mb-4 text-sm">
-          {error}
+          {bookMutation.error.message}
         </div>
       )}
 
@@ -74,9 +71,10 @@ export default function Book() {
             type="date"
             min={minDate}
             value={date}
-            onChange={(e) => setDate(e.target.value)}
-            className="w-full border border-gray-300 rounded-lg p-3 text-sm"
+            onChange={(e) => { setDate(e.target.value); setDateError('') }}
+            className={`w-full border rounded-lg p-3 text-sm ${dateError ? 'border-red-400' : 'border-gray-300'}`}
           />
+          {dateError && <p className="text-red-600 text-xs mt-1">{dateError}</p>}
         </div>
 
         <div>
@@ -119,10 +117,10 @@ export default function Book() {
 
       <button
         onClick={handleBook}
-        disabled={!date || booking}
+        disabled={bookMutation.isPending}
         className="w-full bg-primary text-white py-3 rounded-lg font-semibold hover:bg-primary-dark transition-colors disabled:opacity-50"
       >
-        {booking ? 'Booking...' : `Confirm Booking${job.customer_price ? ` — ${formatCents(job.customer_price)}` : ''}`}
+        {bookMutation.isPending ? 'Booking...' : `Confirm Booking${job.customer_price ? ` — ${formatCents(job.customer_price)}` : ''}`}
       </button>
     </div>
   )

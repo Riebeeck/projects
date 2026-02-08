@@ -1,10 +1,13 @@
 import { Routes, Route, Link, useLocation } from 'react-router-dom'
+import ErrorBoundary from './components/ErrorBoundary'
 import Home from './pages/Home'
 import NewJob from './pages/NewJob'
 import Price from './pages/Price'
 import Book from './pages/Book'
+import BookingConfirmation from './pages/BookingConfirmation'
 import JobStatus from './pages/JobStatus'
 import MyJobs from './pages/MyJobs'
+import DesignSystem from './pages/DesignSystem'
 
 const NAV_ITEMS = [
   { path: '/', label: 'Home' },
@@ -40,14 +43,18 @@ function App() {
       </header>
 
       <main className="max-w-5xl mx-auto px-4 py-8">
-        <Routes>
-          <Route path="/" element={<Home />} />
-          <Route path="/jobs/new" element={<NewJob />} />
-          <Route path="/jobs/:id/price" element={<Price />} />
-          <Route path="/jobs/:id/book" element={<Book />} />
-          <Route path="/jobs/:id" element={<JobStatus />} />
-          <Route path="/jobs" element={<MyJobs />} />
-        </Routes>
+        <ErrorBoundary>
+          <Routes>
+            <Route path="/" element={<Home />} />
+            <Route path="/jobs/new" element={<NewJob />} />
+            <Route path="/jobs/:id/price" element={<Price />} />
+            <Route path="/jobs/:id/book" element={<Book />} />
+            <Route path="/jobs/:id/confirmed" element={<BookingConfirmation />} />
+            <Route path="/jobs/:id" element={<JobStatus />} />
+            <Route path="/jobs" element={<MyJobs />} />
+            <Route path="/design-system" element={<DesignSystem />} />
+          </Routes>
+        </ErrorBoundary>
       </main>
     </div>
   )

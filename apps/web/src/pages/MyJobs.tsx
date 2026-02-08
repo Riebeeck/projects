@@ -1,7 +1,7 @@
-import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { api, formatCents } from '../lib/api'
-import type { Job } from '../lib/api'
+import { useJobs } from '../lib/hooks'
+import { formatCents } from '../lib/api'
+import { JobCardSkeleton } from '../components/Skeleton'
 
 const STATUS_CONFIG: Record<string, { label: string; color: string }> = {
   draft: { label: 'Draft', color: 'bg-gray-100 text-gray-700' },
@@ -13,23 +13,33 @@ const STATUS_CONFIG: Record<string, { label: string; color: string }> = {
 }
 
 export default function MyJobs() {
-  const [jobs, setJobs] = useState<Job[]>([])
-  const [loading, setLoading] = useState(true)
-  const [error, setError] = useState('')
+  const { data: jobs, isLoading, error, refetch, isFetching } = useJobs()
 
-  useEffect(() => {
-    api.listJobs()
-      .then(setJobs)
-      .catch((e) => setError(e.message))
-      .finally(() => setLoading(false))
-  }, [])
+  if (isLoading) {
+    return (
+      <div>
+        <div className="flex items-center justify-between mb-6">
+          <h1 className="text-2xl font-bold text-gray-900">My Jobs</h1>
+        </div>
+        <div className="space-y-3">
+          {Array.from({ length: 3 }).map((_, i) => (
+            <JobCardSkeleton key={i} />
+          ))}
+        </div>
+      </div>
+    )
+  }
 
-  if (loading) return <div className="text-center py-8 text-gray-500">Loading...</div>
-  if (error) return <div className="text-center py-8 text-red-600">{error}</div>
+  if (error) return <div className="text-center py-8 text-red-600">{error.message}</div>
 
-  if (jobs.length === 0) {
+  if (!jobs || jobs.length === 0) {
     return (
       <div className="text-center py-16">
+        <div className="w-16 h-16 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-4">
+          <svg className="w-8 h-8 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
+          </svg>
+        </div>
         <h2 className="text-xl font-semibold text-gray-900 mb-2">No jobs yet</h2>
         <p className="text-gray-600 mb-6">Get started by requesting a quote</p>
         <Link
@@ -46,12 +56,21 @@ export default function MyJobs() {
     <div>
       <div className="flex items-center justify-between mb-6">
         <h1 className="text-2xl font-bold text-gray-900">My Jobs</h1>
-        <Link
-          to="/jobs/new"
-          className="bg-primary text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-primary-dark"
-        >
-          New Job
-        </Link>
+        <div className="flex gap-2">
+          <button
+            onClick={() => refetch()}
+            disabled={isFetching}
+            className="px-3 py-2 text-sm text-gray-600 border border-gray-300 rounded-lg hover:bg-gray-50 disabled:opacity-50"
+          >
+            {isFetching ? 'Refreshing...' : 'Refresh'}
+          </button>
+          <Link
+            to="/jobs/new"
+            className="bg-primary text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-primary-dark"
+          >
+            New Job
+          </Link>
+        </div>
       </div>
 
       <div className="space-y-3">

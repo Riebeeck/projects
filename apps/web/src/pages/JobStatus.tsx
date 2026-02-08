@@ -1,7 +1,7 @@
-import { useEffect, useState } from 'react'
 import { useParams, Link } from 'react-router-dom'
-import { api, formatCents } from '../lib/api'
-import type { Job } from '../lib/api'
+import { useJob } from '../lib/hooks'
+import { formatCents } from '../lib/api'
+import { JobDetailSkeleton } from '../components/Skeleton'
 
 const STATUS_CONFIG: Record<string, { label: string; color: string }> = {
   draft: { label: 'Draft', color: 'bg-gray-100 text-gray-700' },
@@ -14,23 +14,17 @@ const STATUS_CONFIG: Record<string, { label: string; color: string }> = {
 
 export default function JobStatus() {
   const { id } = useParams<{ id: string }>()
-  const [job, setJob] = useState<Job | null>(null)
-  const [loading, setLoading] = useState(true)
-  const [error, setError] = useState('')
+  const { data: job, isLoading, error } = useJob(id)
 
-  useEffect(() => {
-    if (!id) return
-    api.getJob(id).then(setJob).catch((e) => setError(e.message)).finally(() => setLoading(false))
-  }, [id])
-
-  if (loading) return <div className="text-center py-8 text-gray-500">Loading...</div>
-  if (error) return <div className="text-center py-8 text-red-600">{error}</div>
+  if (isLoading) return <JobDetailSkeleton />
+  if (error) return <div className="text-center py-8 text-red-600">{error.message}</div>
   if (!job) return null
 
   const statusInfo = STATUS_CONFIG[job.status] || STATUS_CONFIG.draft
 
   return (
     <div className="max-w-md mx-auto">
+      <Link to="/jobs" className="text-sm text-gray-500 hover:text-gray-700 mb-4 inline-block">&larr; My Jobs</Link>
       <div className="flex items-center justify-between mb-6">
         <h1 className="text-2xl font-bold text-gray-900">Job Details</h1>
         <span className={`px-3 py-1 rounded-full text-sm font-medium ${statusInfo.color}`}>

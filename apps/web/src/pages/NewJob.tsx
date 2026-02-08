@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { api } from '../lib/api'
+import { z } from 'zod'
+import { useCreateJob, usePriceJob, useUploadPhoto } from '../lib/hooks'
 
 const CATEGORIES = [
   { value: 'furniture', label: 'Furniture' },
@@ -14,8 +15,25 @@ const CATEGORIES = [
   { value: 'other', label: 'Other' },
 ]
 
+// Step-level validation schemas
+const step2Schema = z.object({
+  item_categories: z.array(z.string()).min(1, 'Select at least one item category'),
+  estimated_volume_cuyd: z.union([z.number().min(0.1, 'Volume must be at least 0.1 cu yd').max(100, 'Volume must be under 100 cu yd'), z.nan()]).optional(),
+  estimated_weight_lbs: z.union([z.number().min(1, 'Weight must be at least 1 lb').max(10000, 'Weight must be under 10,000 lbs'), z.nan()]).optional(),
+})
+
+const step3Schema = z.object({
+  pickup_address: z.string().min(1, 'Pickup address is required'),
+})
+
+type FieldErrors = Record<string, string>
+
 export default function NewJob() {
   const navigate = useNavigate()
+  const createJob = useCreateJob()
+  const priceJob = usePriceJob()
+  const uploadPhoto = useUploadPhoto()
+
   const [step, setStep] = useState(1)
   const [photos, setPhotos] = useState<File[]>([])
   const [selectedCategories, setSelectedCategories] = useState<string[]>([])
@@ -28,20 +46,54 @@ export default function NewJob() {
   const [floor, setFloor] = useState(1)
   const [carryDistance, setCarryDistance] = useState(0)
   const [needsDisassembly, setNeedsDisassembly] = useState(false)
-  const [loading, setLoading] = useState(false)
-  const [error, setError] = useState('')
+  const [fieldErrors, setFieldErrors] = useState<FieldErrors>({})
+
+  const isSubmitting = createJob.isPending || priceJob.isPending || uploadPhoto.isPending
 
   const toggleCategory = (cat: string) => {
     setSelectedCategories((prev) =>
       prev.includes(cat) ? prev.filter((c) => c !== cat) : [...prev, cat]
     )
+    setFieldErrors((prev) => ({ ...prev, item_categories: '' }))
+  }
+
+  const validateStep2 = (): boolean => {
+    const result = step2Schema.safeParse({
+      item_categories: selectedCategories,
+      estimated_volume_cuyd: volume ? parseFloat(volume) : undefined,
+      estimated_weight_lbs: weight ? parseFloat(weight) : undefined,
+    })
+    if (!result.success) {
+      const errors: FieldErrors = {}
+      for (const issue of result.error.issues) {
+        const key = issue.path[0]?.toString() || 'form'
+        errors[key] = issue.message
+      }
+      setFieldErrors(errors)
+      return false
+    }
+    setFieldErrors({})
+    return true
+  }
+
+  const validateStep3 = (): boolean => {
+    const result = step3Schema.safeParse({ pickup_address: address })
+    if (!result.success) {
+      const errors: FieldErrors = {}
+      for (const issue of result.error.issues) {
+        const key = issue.path[0]?.toString() || 'form'
+        errors[key] = issue.message
+      }
+      setFieldErrors(errors)
+      return false
+    }
+    setFieldErrors({})
+    return true
   }
 
   const handleSubmit = async () => {
-    setLoading(true)
-    setError('')
     try {
-      const job = await api.createJob({
+      const job = await createJob.mutateAsync({
         pickup_address: address,
         pickup_unit: unit || undefined,
         item_categories: selectedCategories,
@@ -54,21 +106,18 @@ export default function NewJob() {
         needs_disassembly: needsDisassembly,
       })
 
-      // Upload photos
       for (const photo of photos) {
-        await api.uploadPhoto(job.id, photo)
+        await uploadPhoto.mutateAsync({ jobId: job.id, file: photo })
       }
 
-      // Price the job
-      await api.priceJob(job.id)
-
+      await priceJob.mutateAsync(job.id)
       navigate(`/jobs/${job.id}/price`)
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Something went wrong')
-    } finally {
-      setLoading(false)
+    } catch {
+      // Error is shown via mutation.error
     }
   }
+
+  const mutationError = createJob.error || priceJob.error || uploadPhoto.error
 
   return (
     <div className="max-w-xl mx-auto">
@@ -86,9 +135,9 @@ export default function NewJob() {
         ))}
       </div>
 
-      {error && (
+      {mutationError && (
         <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded mb-4">
-          {error}
+          {mutationError.message}
         </div>
       )}
 
@@ -138,11 +187,11 @@ export default function NewJob() {
         </div>
       )}
 
-      {/* Step 2: Item Categories */}
+      {/* Step 2: Item Categories + Estimates */}
       {step === 2 && (
         <div>
           <h2 className="text-lg font-semibold mb-4">What are you removing?</h2>
-          <div className="flex flex-wrap gap-2 mb-6">
+          <div className="flex flex-wrap gap-2 mb-2">
             {CATEGORIES.map((cat) => (
               <button
                 key={cat.value}
@@ -157,14 +206,19 @@ export default function NewJob() {
               </button>
             ))}
           </div>
+          {fieldErrors.item_categories && (
+            <p className="text-red-600 text-xs mb-4">{fieldErrors.item_categories}</p>
+          )}
+
           <textarea
             placeholder="Describe the items (optional)"
             value={description}
             onChange={(e) => setDescription(e.target.value)}
-            className="w-full border border-gray-300 rounded-lg p-3 text-sm mb-4"
+            className="w-full border border-gray-300 rounded-lg p-3 text-sm mb-4 mt-4"
             rows={3}
           />
-          <div className="grid grid-cols-2 gap-4 mb-6">
+
+          <div className="grid grid-cols-2 gap-4 mb-2">
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">
                 Estimated Volume (cu yd)
@@ -174,10 +228,14 @@ export default function NewJob() {
                 step="0.5"
                 min="0.1"
                 value={volume}
-                onChange={(e) => setVolume(e.target.value)}
+                onChange={(e) => { setVolume(e.target.value); setFieldErrors((prev) => ({ ...prev, estimated_volume_cuyd: '' })) }}
                 placeholder="e.g. 2.0"
-                className="w-full border border-gray-300 rounded-lg p-2 text-sm"
+                className={`w-full border rounded-lg p-2 text-sm ${fieldErrors.estimated_volume_cuyd ? 'border-red-400' : 'border-gray-300'}`}
               />
+              {fieldErrors.estimated_volume_cuyd && (
+                <p className="text-red-600 text-xs mt-1">{fieldErrors.estimated_volume_cuyd}</p>
+              )}
+              <p className="text-xs text-gray-400 mt-1">A pickup truck load is ~2-3 cu yd</p>
             </div>
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">
@@ -188,13 +246,18 @@ export default function NewJob() {
                 step="10"
                 min="1"
                 value={weight}
-                onChange={(e) => setWeight(e.target.value)}
+                onChange={(e) => { setWeight(e.target.value); setFieldErrors((prev) => ({ ...prev, estimated_weight_lbs: '' })) }}
                 placeholder="e.g. 200"
-                className="w-full border border-gray-300 rounded-lg p-2 text-sm"
+                className={`w-full border rounded-lg p-2 text-sm ${fieldErrors.estimated_weight_lbs ? 'border-red-400' : 'border-gray-300'}`}
               />
+              {fieldErrors.estimated_weight_lbs && (
+                <p className="text-red-600 text-xs mt-1">{fieldErrors.estimated_weight_lbs}</p>
+              )}
+              <p className="text-xs text-gray-400 mt-1">A couch weighs ~100-150 lbs</p>
             </div>
           </div>
-          <div className="flex gap-3">
+
+          <div className="flex gap-3 mt-6">
             <button
               onClick={() => setStep(1)}
               className="flex-1 py-2 rounded-lg font-medium border border-gray-300 text-gray-700 hover:bg-gray-50"
@@ -202,8 +265,7 @@ export default function NewJob() {
               Back
             </button>
             <button
-              onClick={() => setStep(3)}
-              disabled={selectedCategories.length === 0}
+              onClick={() => { if (validateStep2()) setStep(3) }}
               className="flex-1 bg-primary text-white py-2 rounded-lg font-medium hover:bg-primary-dark disabled:opacity-50"
             >
               Next
@@ -220,15 +282,18 @@ export default function NewJob() {
             type="text"
             placeholder="Street address"
             value={address}
-            onChange={(e) => setAddress(e.target.value)}
-            className="w-full border border-gray-300 rounded-lg p-3 text-sm mb-3"
+            onChange={(e) => { setAddress(e.target.value); setFieldErrors((prev) => ({ ...prev, pickup_address: '' })) }}
+            className={`w-full border rounded-lg p-3 text-sm mb-1 ${fieldErrors.pickup_address ? 'border-red-400' : 'border-gray-300'}`}
           />
+          {fieldErrors.pickup_address && (
+            <p className="text-red-600 text-xs mb-2">{fieldErrors.pickup_address}</p>
+          )}
           <input
             type="text"
             placeholder="Apt / Unit (optional)"
             value={unit}
             onChange={(e) => setUnit(e.target.value)}
-            className="w-full border border-gray-300 rounded-lg p-3 text-sm mb-6"
+            className="w-full border border-gray-300 rounded-lg p-3 text-sm mb-6 mt-3"
           />
           <div className="flex gap-3">
             <button
@@ -238,8 +303,7 @@ export default function NewJob() {
               Back
             </button>
             <button
-              onClick={() => setStep(4)}
-              disabled={!address}
+              onClick={() => { if (validateStep3()) setStep(4) }}
               className="flex-1 bg-primary text-white py-2 rounded-lg font-medium hover:bg-primary-dark disabled:opacity-50"
             >
               Next
@@ -289,6 +353,7 @@ export default function NewJob() {
                 onChange={(e) => setCarryDistance(parseInt(e.target.value) || 0)}
                 className="w-32 border border-gray-300 rounded-lg p-2 text-sm"
               />
+              <p className="text-xs text-gray-400 mt-1">0 if the truck can park right next to the items</p>
             </div>
             <label className="flex items-center gap-3">
               <input
@@ -309,10 +374,10 @@ export default function NewJob() {
             </button>
             <button
               onClick={handleSubmit}
-              disabled={loading}
+              disabled={isSubmitting}
               className="flex-1 bg-primary text-white py-2 rounded-lg font-medium hover:bg-primary-dark disabled:opacity-50"
             >
-              {loading ? 'Calculating...' : 'Get Price'}
+              {isSubmitting ? 'Calculating...' : 'Get Price'}
             </button>
           </div>
         </div>
