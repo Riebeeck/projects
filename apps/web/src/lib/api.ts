@@ -140,3 +140,43 @@ export const api = {
 export function formatCents(cents: number): string {
   return `$${(cents / 100).toFixed(2)}`;
 }
+
+// Admin API — requires admin key
+function adminRequest<T>(path: string, adminKey: string, options: RequestInit = {}): Promise<T> {
+  const headers: Record<string, string> = {
+    ...options.headers as Record<string, string>,
+    'x-admin-key': adminKey,
+  };
+
+  if (options.body && typeof options.body === 'string') {
+    headers['Content-Type'] = 'application/json';
+  }
+
+  return fetch(`${API_BASE}${path}`, { ...options, headers }).then(async (res) => {
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({ detail: res.statusText }));
+      throw new Error(err.detail || `Request failed: ${res.status}`);
+    }
+    if (res.status === 204) return undefined as T;
+    return res.json();
+  });
+}
+
+export interface JobStats {
+  counts: Record<string, number>;
+  total: number;
+}
+
+export const adminApi = {
+  listJobs: (adminKey: string) =>
+    adminRequest<Job[]>('/admin/jobs', adminKey),
+
+  getStats: (adminKey: string) =>
+    adminRequest<JobStats>('/admin/jobs/stats', adminKey),
+
+  completeJob: (id: string, adminKey: string) =>
+    adminRequest<Job>(`/admin/jobs/${id}/complete`, adminKey, { method: 'POST' }),
+
+  confirmJob: (id: string, adminKey: string) =>
+    adminRequest<Job>(`/admin/jobs/${id}/confirm`, adminKey, { method: 'POST' }),
+};

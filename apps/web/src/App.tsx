@@ -8,6 +8,7 @@ import BookingConfirmation from './pages/BookingConfirmation'
 import JobStatus from './pages/JobStatus'
 import MyJobs from './pages/MyJobs'
 import DesignSystem from './pages/DesignSystem'
+import AdminJobs from './pages/admin/AdminJobs'
 
 const NAV_ITEMS = [
   { path: '/', label: 'Home' },
@@ -38,6 +39,16 @@ function App() {
                 {item.label}
               </Link>
             ))}
+            <Link
+              to="/admin/jobs"
+              className={`text-sm font-medium ${
+                location.pathname.startsWith('/admin')
+                  ? 'text-primary'
+                  : 'text-gray-400 hover:text-gray-600'
+              }`}
+            >
+              Admin
+            </Link>
           </nav>
         </div>
       </header>
@@ -52,6 +63,7 @@ function App() {
             <Route path="/jobs/:id/confirmed" element={<BookingConfirmation />} />
             <Route path="/jobs/:id" element={<JobStatus />} />
             <Route path="/jobs" element={<MyJobs />} />
+            <Route path="/admin/jobs" element={<AdminJobs />} />
             <Route path="/design-system" element={<DesignSystem />} />
           </Routes>
         </ErrorBoundary>
