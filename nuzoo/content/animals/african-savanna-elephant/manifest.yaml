@@ -1,0 +1,12 @@
+# Approved knowledge package for the elephant dust-bath scene.
+# Each file needs frontmatter: title, source, url, approved_by, approved_on, topics.
+# Order matters: files are concatenated into the cached prompt prefix in this order.
+scene: scene.json
+token_budget: 40000
+files:
+  - knowledge/00-species-overview.md
+  - knowledge/10-dust-bathing.md
+  - knowledge/20-mother-calf.md
+  - knowledge/30-conservation-status.md
+  - knowledge/40-what-people-can-do.md
+  - knowledge/90-common-misconceptions.md

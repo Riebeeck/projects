@@ -1,0 +1,13 @@
+{
+  "id": "elephant-dust-bath-v1",
+  "species": { "common": "African savanna elephant", "scientific": "Loxodonta africana" },
+  "individuals": [
+    { "role": "adult female", "label": "she / the mother", "notes": "likely the calf's mother; herds are matriarchal" },
+    { "role": "calf", "label": "the calf", "approx_age": "1-2 years" }
+  ],
+  "behaviour": { "primary": "dust bathing", "secondary": ["calf standing nearby", "ear flapping"] },
+  "habitat": "dry-season savanna, daytime, sparse acacia, dust and bare ground",
+  "clip": { "file": "clips/elephant-dust-bath-loop.mp4", "loop_seconds": 42 },
+  "visitor_can_see": ["dust being thrown over back", "loose skin", "tusks", "calf's trunk movements"],
+  "do_not_claim": ["exact age of individuals", "that this is a specific named elephant", "location beyond 'savanna'"]
+}
